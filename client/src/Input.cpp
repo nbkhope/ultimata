@@ -172,6 +172,7 @@ bool Input::get(GameMap* gameMap, Creature *c, TCPsocket& socket, ChatOverlay* c
 						//tileId = gameMap->getTile(cursor.getCursorTileIndex())->getId();
 						//gameMap->getTile(cursor.getCursorTileIndex())->setId(tileId - 1);
 						gameMap->getTile(cursor.getCursorTileIndex())->decrementId();
+						gameMap->markModified();
 					}
 					break;
 				case SDLK_RIGHTBRACKET:
@@ -180,6 +181,7 @@ bool Input::get(GameMap* gameMap, Creature *c, TCPsocket& socket, ChatOverlay* c
 						//tileId = gameMap->getTile(cursor.getCursorTileIndex())->getId();
 						//gameMap->getTile(cursor.getCursorTileIndex())->setId(tileId + 1);
 						gameMap->getTile(cursor.getCursorTileIndex())->incrementId();
+						gameMap->markModified();
 					}
 					break;
 

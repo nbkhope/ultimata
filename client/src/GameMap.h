@@ -58,6 +58,13 @@ public:
 	void setHeight(int h);
 	
 	/**
+	 * Keeps track of whether the map has edits that were not saved yet.
+	 * Call markModified() after changing a tile.
+	 */
+	void markModified();
+	bool isModified() const;
+	
+	/**
 	 * Loads map from a text file
 	 *
 	 * @param filename	path to the game map file
@@ -78,6 +85,8 @@ private:
 	
 	int tiles_across;
 	int tiles_down;
+	
+	bool modified;
 	
 	/**
 	 * To keep track of each tile in the map.

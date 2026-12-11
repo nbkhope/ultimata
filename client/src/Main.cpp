@@ -665,8 +665,11 @@ int main(int argc, char* args[])
 		 * Game Loop End
 		 */
 
-		// Save Game Map
-		gameMap.saveTxt("data/maps/map.txt");
+		// Save Game Map, only if tiles were edited
+		if (gameMap.isModified())
+		{
+			gameMap.saveTxt("data/maps/map.txt");
+		}
 	}
 
 	//networking

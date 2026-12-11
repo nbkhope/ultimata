@@ -5,6 +5,7 @@ GameMap::GameMap()
 	cout << "Constructing GameMap object. . ." << endl;
 	width = SCREEN_WIDTH;
 	height = SCREEN_HEIGHT;
+	modified = false;
 	cout << "GameMap dimensions: " << width << " by " << height << endl;
 	
 	tiles_across = SCREEN_WIDTH / TILESIZE;
@@ -65,6 +66,16 @@ void GameMap::setHeight(int h)
 	height = h;
 }
 
+void GameMap::markModified()
+{
+	modified = true;
+}
+
+bool GameMap::isModified() const
+{
+	return modified;
+}
+
 bool GameMap::loadTxt(string filename)
 {
 	ifstream ifs;
@@ -98,6 +109,8 @@ bool GameMap::loadTxt(string filename)
 		}
 		
 		ifs.close(); // watch out here
+		
+		modified = false;
 		
 		cout << "Map loaded." << endl;
 	}
@@ -145,6 +158,8 @@ bool GameMap::saveTxt(string filename)
 			}
 		
 		ofs.close(); // watch out here
+		
+		modified = false;
 		
 		cout << "Map saved." << endl;
 	}
