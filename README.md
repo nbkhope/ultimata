@@ -59,10 +59,31 @@ git push ultimata master
 
 ## Windows 11 Development
 
-```
-make
-```
+The project builds and runs on Windows 11 with Visual Studio 2022 (MSVC), CMake and vcpkg.
+
+### Prerequisites
+
+- Git
+- [CMake](https://cmake.org/download/) 3.21 or higher
+- Visual Studio 2022 with the "Desktop development with C++" workload
+- [vcpkg](https://github.com/microsoft/vcpkg), with the `VCPKG_ROOT` environment variable set to its directory (the setup script offers to install it if it is not found)
+
+### Build and run
+
+From the root of the repository, start the server:
 
 ```
-build\Ultimata.exe
+.\setup.bat server
 ```
+
+Then start the game client in a second terminal, and choose "Play" in the menu:
+
+```
+.\setup.bat client
+```
+
+Each command builds the component before running it. The first build takes several minutes because vcpkg has to install the dependencies.
+
+The server must be running on port 8099 before you choose "Play", otherwise the client exits.
+
+To build without the script, see [client/README.md](client/README.md) and [server/docs/README_CROSS_PLATFORM.md](server/docs/README_CROSS_PLATFORM.md).

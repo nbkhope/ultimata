@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # setup.ps1 — One-command setup & run for the Ultimata project on Windows.
 #
 # Installs all prerequisites, builds, and starts a component automatically.
