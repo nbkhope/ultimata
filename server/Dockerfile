@@ -1,19 +1,14 @@
 # Multi-stage Dockerfile for Ultimata Server
 # Stage 1: Build environment
 # The server uses C++23 <print>, which needs GCC 14 or newer
-FROM ubuntu:24.04 AS builder
+FROM ubuntu:26.04 AS builder
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Build with GCC 14 instead of the default GCC 13
-ENV CC=gcc-14
-ENV CXX=g++-14
-
 # Install basic build tools and vcpkg prerequisites
 RUN apt-get update && apt-get install -y \
     build-essential \
-    g++-14 \
     cmake \
     git \
     curl \
@@ -61,7 +56,7 @@ RUN mkdir -p build && cd build && \
     make -j$(nproc)
 
 # Stage 2: Runtime environment
-FROM ubuntu:24.04 AS runtime
+FROM ubuntu:26.04 AS runtime
 
 # Install minimal runtime dependencies (only essential system libraries)
 RUN apt-get update && apt-get install -y \

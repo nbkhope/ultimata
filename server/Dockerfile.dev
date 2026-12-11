@@ -1,18 +1,13 @@
 # Development Dockerfile for Ultimata Server
 # The server uses C++23 <print>, which needs GCC 14 or newer
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Build with GCC 14 instead of the default GCC 13
-ENV CC=gcc-14
-ENV CXX=g++-14
-
 # Install development dependencies and debugging tools
 RUN apt-get update && apt-get install -y \
     build-essential \
-    g++-14 \
     cmake \
     gdb \
     git \

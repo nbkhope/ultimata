@@ -39,7 +39,7 @@ services:
 
   # Optional: Add a simple test client container
   test-client:
-    image: ubuntu:22.04
+    image: ubuntu:26.04
     container_name: ultimata-test-client
     depends_on:
       - ultimata-server
