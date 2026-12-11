@@ -62,8 +62,7 @@ bool LTexture::loadFromFile(string filename, SDL_Renderer* gRenderer)
 
 	if (loadedSurface == NULL)
 	{
-		cerr << "Surface could not be loaded" << endl;
-		cerr << IMG_GetError();
+		cerr << "Surface could not be loaded (" << filename << "): " << IMG_GetError() << endl;
 	}
 	else
 	{
@@ -212,6 +211,18 @@ Graphics::~Graphics()
 	//SDL_FreeSurface(currentSurface);
 	//currentSurface = NULL;
 
+	// Destroying the renderer also frees its textures, so every texture must be
+	// released first. Otherwise they would be freed twice.
+	tileSheet.free();
+	playerCharset.free();
+	myBackground.free();
+	myForeground.free();
+
+	// Image Loading Different Types <~test~>
+	SDL_DestroyTexture(image_jpg);
+	SDL_DestroyTexture(image_tiff);
+	SDL_DestroyTexture(image_bmp);
+
 	SDL_DestroyTexture(gTexture);
 	SDL_DestroyRenderer(gRenderer);
 	gTexture = NULL; // Is this really necessary?
@@ -220,11 +231,6 @@ Graphics::~Graphics()
 	// Clean up (takes care of window and window surface (screenSurface)
 	SDL_DestroyWindow(window);
 	window = NULL; // Is this really necessary?
-
-	// Image Loading Different Types <~test~>
-	SDL_DestroyTexture(image_jpg);
-	SDL_DestroyTexture(image_tiff);
-	SDL_DestroyTexture(image_bmp);
 }
 
 void Graphics::setUpWindow()
@@ -660,8 +666,7 @@ SDL_Surface* Graphics::loadSurface(string filename)
 
 	if (loadedSurface == NULL)
 	{
-		cerr << "Surface could not be loaded" << endl;
-		cerr << IMG_GetError();
+		cerr << "Surface could not be loaded (" << filename << "): " << IMG_GetError() << endl;
 	}
 	else
 	{
@@ -700,8 +705,7 @@ SDL_Texture* Graphics::loadTexture(string filename)
 
 	if (loadedSurface == NULL)
 	{
-		cerr << "Surface could not be loaded" << endl;
-		cerr << IMG_GetError();
+		cerr << "Surface could not be loaded (" << filename << "): " << IMG_GetError() << endl;
 	}
 	else
 	{
@@ -709,15 +713,17 @@ SDL_Texture* Graphics::loadTexture(string filename)
 
 		if (newTexture == NULL)
 		{
-			cerr << "Texture could not be created" << endl;
-			cerr << SDL_GetError();
+			cerr << "Texture could not be created (" << filename << "): " << SDL_GetError() << endl;
 		}
 
 		SDL_FreeSurface(loadedSurface);
 	}
 
 	#ifdef __DEBUG_MODE__
-	cout << "Texture loaded." << endl;
+	if (newTexture != NULL)
+	{
+		cout << "Texture loaded." << endl;
+	}
 	#endif
 	return newTexture;
 }
