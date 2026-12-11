@@ -95,6 +95,17 @@ void GameStateManager::processNetworkMessage(const std::shared_ptr<Message>& msg
                 break;
             }
 
+            case MessageType::PlayerJoined: {
+                auto* joinMsg = dynamic_cast<PlayerJoinedMessage*>(msg.get());
+                if (joinMsg) {
+                    spdlog::info("Player {} ({}) joined at ({}, {})",
+                                 joinMsg->playerId, joinMsg->playerName, joinMsg->x, joinMsg->y);
+
+                    // TODO: Add the player to the game state and notify the other clients
+                }
+                break;
+            }
+
             default:
                 spdlog::warn("Unknown message type from client {}: {}",
                              msg->clientId, static_cast<int>(msg->type));
