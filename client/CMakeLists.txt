@@ -22,15 +22,16 @@ file(GLOB_RECURSE SOURCES
 add_executable(Ultimata ${SOURCES})
 
 # Link SDL2 libraries
+# vcpkg builds static libraries on Linux and macOS, which use a "-static" target name
 target_link_libraries(Ultimata 
     PRIVATE 
     SDL2::SDL2 
     SDL2::SDL2main
     $<TARGET_NAME_IF_EXISTS:SDL2::SDL2-static>
-    SDL2_image::SDL2_image
-    SDL2_ttf::SDL2_ttf
-    SDL2_mixer::SDL2_mixer
-    SDL2_net::SDL2_net
+    $<IF:$<TARGET_EXISTS:SDL2_image::SDL2_image>,SDL2_image::SDL2_image,SDL2_image::SDL2_image-static>
+    $<IF:$<TARGET_EXISTS:SDL2_ttf::SDL2_ttf>,SDL2_ttf::SDL2_ttf,SDL2_ttf::SDL2_ttf-static>
+    $<IF:$<TARGET_EXISTS:SDL2_mixer::SDL2_mixer>,SDL2_mixer::SDL2_mixer,SDL2_mixer::SDL2_mixer-static>
+    $<IF:$<TARGET_EXISTS:SDL2_net::SDL2_net>,SDL2_net::SDL2_net,SDL2_net::SDL2_net-static>
 )
 
 # Set output directory

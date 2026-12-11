@@ -3,7 +3,7 @@
 
 #include <SDL2/SDL.h>
 
-#include "constants.h"
+#include "Constants.h"
 
 class Camera
 {

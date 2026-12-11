@@ -1,6 +1,6 @@
 #include "Monster.h"
 
-#include "constants.h"
+#include "Constants.h"
 
 Monster::Monster() : Creature()
 {
