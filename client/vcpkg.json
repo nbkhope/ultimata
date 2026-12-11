@@ -15,5 +15,13 @@
         "sdl2-mixer",
         "sdl2-net"
     ],
-    "builtin-baseline": "55fab67aea1027f7179ae6b5c54a5ba9091c16aa"
+    "builtin-baseline": "55fab67aea1027f7179ae6b5c54a5ba9091c16aa",
+    "overrides": [
+        {
+            "$comment": "Only used on Linux. The version in the baseline does not build on Ubuntu 26.04",
+            "name": "libsystemd",
+            "version": "260.2",
+            "port-version": 1
+        }
+    ]
 }

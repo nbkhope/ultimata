@@ -59,7 +59,7 @@ git push ultimata master
 
 ## Linux Development
 
-The project builds and runs on Ubuntu 24.04 with GCC, CMake and vcpkg. The setup script installs what is missing, builds the component and runs it. It uses `sudo` to install system packages.
+The project builds and runs on Ubuntu 24.04 and 26.04 with GCC, CMake and vcpkg. The setup script installs what is missing, builds the component and runs it. It uses `sudo` to install system packages.
 
 From the root of the repository, start the server:
 
