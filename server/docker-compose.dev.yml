@@ -16,7 +16,9 @@ services:
     volumes:
       - ./src:/app/src:ro
       - ./CMakeLists.txt:/app/CMakeLists.txt:ro
-      - ./build:/app/build:rw
+      - ./vcpkg.json:/app/vcpkg.json:ro
+      # Separate from the build directory of the host, which may be for another platform
+      - dev-build:/app/build
       - ./logs:/app/logs:rw
     # Working directory
     working_dir: /app
@@ -30,3 +32,6 @@ services:
 networks:
   ultimata-dev-network:
     driver: bridge
+
+volumes:
+  dev-build:

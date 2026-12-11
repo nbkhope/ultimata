@@ -1,12 +1,18 @@
 # Development Dockerfile for Ultimata Server
-FROM ubuntu:22.04
+# The server uses C++23 <print>, which needs GCC 14 or newer
+FROM ubuntu:24.04
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Build with GCC 14 instead of the default GCC 13
+ENV CC=gcc-14
+ENV CXX=g++-14
+
 # Install development dependencies and debugging tools
 RUN apt-get update && apt-get install -y \
     build-essential \
+    g++-14 \
     cmake \
     gdb \
     git \
@@ -26,7 +32,7 @@ RUN apt-get update && apt-get install -y \
     strace \
     net-tools \
     telnet \
-    netcat \
+    netcat-openbsd \
     vim \
     htop \
     && rm -rf /var/lib/apt/lists/*
@@ -40,6 +46,8 @@ RUN git clone https://github.com/Microsoft/vcpkg.git /opt/vcpkg && \
 # Set vcpkg environment
 ENV VCPKG_ROOT=/opt/vcpkg
 ENV PATH="/opt/vcpkg:${PATH}"
+# Lets a plain "cmake .." find the vcpkg dependencies
+ENV CMAKE_TOOLCHAIN_FILE=/opt/vcpkg/scripts/buildsystems/vcpkg.cmake
 
 # Create working directory
 WORKDIR /app

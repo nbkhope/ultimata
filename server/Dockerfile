@@ -1,13 +1,19 @@
 # Multi-stage Dockerfile for Ultimata Server
 # Stage 1: Build environment
-FROM ubuntu:22.04 AS builder
+# The server uses C++23 <print>, which needs GCC 14 or newer
+FROM ubuntu:24.04 AS builder
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Build with GCC 14 instead of the default GCC 13
+ENV CC=gcc-14
+ENV CXX=g++-14
+
 # Install basic build tools and vcpkg prerequisites
 RUN apt-get update && apt-get install -y \
     build-essential \
+    g++-14 \
     cmake \
     git \
     curl \
@@ -55,11 +61,12 @@ RUN mkdir -p build && cd build && \
     make -j$(nproc)
 
 # Stage 2: Runtime environment
-FROM ubuntu:22.04 AS runtime
+FROM ubuntu:24.04 AS runtime
 
 # Install minimal runtime dependencies (only essential system libraries)
 RUN apt-get update && apt-get install -y \
     ca-certificates \
+    net-tools \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user for security
@@ -69,15 +76,8 @@ RUN useradd -m -u 1001 gameserver
 WORKDIR /app
 RUN chown gameserver:gameserver /app
 
-# Copy built executable from builder stage
+# Copy built executable from builder stage (vcpkg libraries are linked statically)
 COPY --from=builder --chown=gameserver:gameserver /app/build/ultimata-server /app/
-
-# Copy vcpkg shared libraries that the executable needs
-COPY --from=builder --chown=gameserver:gameserver /opt/vcpkg/installed/x64-linux/lib/*.so* /usr/local/lib/
-COPY --from=builder --chown=gameserver:gameserver /opt/vcpkg/installed/x64-linux/bin/* /usr/local/bin/ 2>/dev/null || true
-
-# Update library path
-RUN ldconfig
 
 # Copy startup script
 COPY --chown=gameserver:gameserver start-server.sh /app/

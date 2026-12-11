@@ -175,7 +175,6 @@ docker network inspect ultimata_ultimata-network
 #### Permission Issues (Development)
 ```bash
 # Fix file permissions
-sudo chown -R $USER:$USER build/
 sudo chown -R $USER:$USER logs/
 ```
 
@@ -215,7 +214,7 @@ iostat 1
 Host (Windows/macOS)
 ├── Port 8099 → Docker Container
 │   ├── ultimata-server (Linux)
-│   └── Network: ultimata-network (172.20.0.0/16)
+│   └── Network: ultimata-network
 └── Additional containers in same network
 ```
 
