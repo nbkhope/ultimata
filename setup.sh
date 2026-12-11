@@ -104,6 +104,103 @@ ensure_cmd() {
 }
 
 # ---------------------------------------------------------------------------
+# System packages needed to build the C++ components with vcpkg (Linux only)
+# Usage: ensure_linux_build_packages [client]
+# ---------------------------------------------------------------------------
+ensure_linux_build_packages() {
+    [[ "$OS" == "linux" ]] || return 0
+
+    local component="${1:-}"
+    local pm; pm=$(detect_pkg_manager)
+    local packages=()
+
+    case "$pm" in
+        apt)
+            packages=(build-essential ca-certificates cmake curl git ninja-build pkg-config tar unzip zip)
+            if [[ "$component" == "client" ]]; then
+                packages+=(autoconf autoconf-archive automake libtool python3-venv
+                           libegl1-mesa-dev libibus-1.0-dev libwayland-dev libx11-dev
+                           libxext-dev libxft-dev libxkbcommon-dev)
+            fi
+            ;;
+        dnf)
+            packages=(ca-certificates cmake curl gcc gcc-c++ git kernel-headers make ninja-build
+                      perl pkgconf-pkg-config tar unzip zip)
+            if [[ "$component" == "client" ]]; then
+                packages+=(autoconf autoconf-archive automake libtool python3
+                           ibus-devel libX11-devel libXext-devel libXft-devel
+                           libxkbcommon-devel mesa-libEGL-devel wayland-devel)
+            fi
+            ;;
+        *)
+            warn "Build packages are only installed automatically with apt and dnf."
+            warn "Make sure a C++ compiler, cmake, make, curl, zip, unzip, tar and pkg-config are installed."
+            if [[ "$component" == "client" ]]; then
+                warn "The client also needs autoconf, autoconf-archive, automake, libtool and the X11/Wayland development packages."
+            fi
+            return 0
+            ;;
+    esac
+
+    # Only ask for elevated privileges when something is missing
+    local missing=() package
+    for package in "${packages[@]}"; do
+        if [[ "$pm" == "apt" ]]; then
+            dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed" || missing+=("$package")
+        else
+            rpm -q --whatprovides "$package" &>/dev/null || missing+=("$package")
+        fi
+    done
+
+    if (( ${#missing[@]} == 0 )); then
+        return 0
+    fi
+
+    info "Installing build packages: ${missing[*]}"
+    if [[ "$pm" == "apt" ]]; then
+        need_sudo apt-get update
+        # Some packages (e.g. tzdata) ask questions during installation otherwise
+        need_sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing[@]}"
+    else
+        need_sudo dnf install -y "${missing[@]}"
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# The server uses C++23 features such as <print>, which need GCC 14 or newer.
+# Uses the default g++ if it is recent enough, otherwise g++-14 (Linux only).
+# ---------------------------------------------------------------------------
+MIN_GCC_VERSION=14
+
+ensure_modern_gcc() {
+    [[ "$OS" == "linux" ]] || return 0
+
+    # Respect a compiler chosen by the user
+    if [[ -n "${CXX:-}" ]]; then
+        return 0
+    fi
+
+    local version
+    version="$(g++ -dumpversion 2>/dev/null | cut -d. -f1 || true)"
+    if [[ "$version" =~ ^[0-9]+$ ]] && (( version >= MIN_GCC_VERSION )); then
+        return 0
+    fi
+
+    if ! command -v "g++-$MIN_GCC_VERSION" &>/dev/null; then
+        if [[ "$(detect_pkg_manager)" == "apt" ]]; then
+            info "The server needs GCC $MIN_GCC_VERSION or newer. Installing g++-$MIN_GCC_VERSION…"
+            need_sudo apt-get update
+            need_sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "g++-$MIN_GCC_VERSION" \
+                || error "g++-$MIN_GCC_VERSION is not available on this system. Use a newer release (e.g. Ubuntu 24.04), or Docker."
+        else
+            error "The server needs GCC $MIN_GCC_VERSION or newer. Install it, or set CC and CXX to another C++23 compiler, and re-run."
+        fi
+    fi
+
+    export CC="gcc-$MIN_GCC_VERSION" CXX="g++-$MIN_GCC_VERSION"
+}
+
+# ---------------------------------------------------------------------------
 # Homebrew (macOS only)
 # ---------------------------------------------------------------------------
 ensure_homebrew() {
@@ -142,6 +239,11 @@ find_or_install_vcpkg() {
             "/opt/vcpkg" \
             "/usr/local/vcpkg"; do
         if [[ -x "$candidate/vcpkg" ]]; then
+            # Earlier versions of this script made a shallow clone, which the client cannot use
+            if [[ "$candidate" == "$VCPKG_DEFAULT_DIR" && -f "$candidate/.git/shallow" ]]; then
+                info "Fetching the full vcpkg history…"
+                git -C "$candidate" fetch --unshallow
+            fi
             export VCPKG_ROOT="$candidate"
             export PATH="$VCPKG_ROOT:$PATH"
             return 0
@@ -156,7 +258,8 @@ find_or_install_vcpkg() {
 
     ensure_cmd git git
     mkdir -p "$(dirname "$VCPKG_DEFAULT_DIR")"
-    git clone --depth=1 https://github.com/Microsoft/vcpkg.git "$VCPKG_DEFAULT_DIR"
+    # A shallow clone does not work: the client pins a vcpkg commit (builtin-baseline)
+    git clone https://github.com/Microsoft/vcpkg.git "$VCPKG_DEFAULT_DIR"
     bash "$VCPKG_DEFAULT_DIR/bootstrap-vcpkg.sh" -disableMetrics
 
     export VCPKG_ROOT="$VCPKG_DEFAULT_DIR"
@@ -194,6 +297,7 @@ setup_server() {
     header "Setting up C++ Server"
 
     # Prerequisites
+    ensure_linux_build_packages
     ensure_cmd git
     ensure_cmd cmake cmake
     ensure_cmd make make
@@ -202,11 +306,19 @@ setup_server() {
     else
         ensure_cmd g++ g++
     fi
+    ensure_modern_gcc
 
     find_or_install_vcpkg
 
     local src="$REPO_ROOT/server"
     local build="$src/build"
+
+    # CMake keeps using the compiler of an earlier build, so start over if it changed
+    if [[ -n "${CXX:-}" && -f "$build/CMakeCache.txt" ]] \
+            && ! grep -q "^CMAKE_CXX_COMPILER:.*=.*$(basename "$CXX")\$" "$build/CMakeCache.txt"; then
+        info "The compiler changed. Removing the old CMake cache…"
+        rm -rf "$build/CMakeCache.txt" "$build/CMakeFiles"
+    fi
 
     cmake_build "$src" "$build"
 
@@ -236,6 +348,7 @@ setup_client() {
     fi
 
     # Prerequisites
+    ensure_linux_build_packages client
     ensure_cmd git
     ensure_cmd cmake cmake
     ensure_cmd make make

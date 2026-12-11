@@ -163,7 +163,8 @@ function Find-Or-Install-Vcpkg {
     Ensure-Command "git" "Git.Git" "git"
 
     if (-not (Test-Path $VcpkgDefaultDir)) {
-        git clone --depth=1 https://github.com/Microsoft/vcpkg.git $VcpkgDefaultDir
+        # A shallow clone does not work: the client pins a vcpkg commit (builtin-baseline)
+        git clone https://github.com/Microsoft/vcpkg.git $VcpkgDefaultDir
     }
     & "$VcpkgDefaultDir\bootstrap-vcpkg.bat" -disableMetrics
 
