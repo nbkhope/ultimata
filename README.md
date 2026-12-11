@@ -57,6 +57,33 @@ git clone git@github.com:nbkhope/ultimata.git
 git push ultimata master
 ```
 
+## Linux Development
+
+The project builds and runs on Ubuntu 24.04 with GCC, CMake and vcpkg. The setup script installs what is missing, builds the component and runs it. It uses `sudo` to install system packages.
+
+From the root of the repository, start the server:
+
+```
+./setup.sh server
+```
+
+Then start the game client in a second terminal, and choose "Play" in the menu. The client needs a graphical desktop:
+
+```
+./setup.sh client
+```
+
+The first build takes several minutes because vcpkg has to be downloaded and has to build the dependencies.
+
+The server uses C++23 and needs GCC 14 or newer. On Ubuntu 24.04, whose default is GCC 13, the script installs `g++-14` and uses it. System packages are installed automatically with `apt` (Debian, Ubuntu) and `dnf` (Fedora). On other distributions, install a C++ compiler, CMake and the packages the script lists first.
+
+To run only the server, you can also use Docker:
+
+```
+cd server
+docker compose up --build
+```
+
 ## Windows 11 Development
 
 The project builds and runs on Windows 11 with Visual Studio 2022 (MSVC), CMake and vcpkg.

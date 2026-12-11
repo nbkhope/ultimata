@@ -18,34 +18,16 @@ startit.bat
 
 ### Linux/macOS
 
-#### Option 1: Using CMake (Recommended)
+#### Option 1: Using the setup script (Recommended)
 ```bash
-# 1. Install dependencies
-# Ubuntu/Debian:
-sudo apt-get install -y build-essential cmake libboost-all-dev libsdl2-dev libsdl2-net-dev
-
-# macOS:
-brew install boost sdl2 sdl2_net cmake
-
-# 2. Build the server
-mkdir -p build && cd build
-cmake ..
-make -j$(nproc)
-
-# 3. Start the server
-../start-server.sh
+# From the root of the repository: installs dependencies, builds and starts the server
+./setup.sh server
 ```
 
-#### Option 2: Using Makefile
+#### Option 2: Using Docker
 ```bash
-# 1. Install dependencies (same as above)
-
-# 2. Build using the cross-platform Makefile
-cp Makefile_cross_platform Makefile
-make
-
-# 3. Start the server
-./start-server.sh
+# From the server directory
+docker compose up --build
 ```
 
 ## Architecture
@@ -103,7 +85,6 @@ server/
 │   ├── NetworkManager.h/cpp   # Main ASIO network interface
 │   └── Main.cpp                   # Server entry point
 ├── CMakeLists.txt                 # Cross-platform CMake build
-├── Makefile_cross_platform       # Alternative Linux/macOS build
 ├── start-server.bat              # Windows startup script
 ├── start-server.sh               # Linux/macOS startup script
 └── vcpkg.json                    # Windows dependencies
@@ -115,7 +96,7 @@ server/
 3. **Custom Logic**: Implement in your game logic layer, not the network layer
 
 ### Debugging
-- **Debug Builds**: Use `make debug` or CMake Debug configuration
+- **Debug Builds**: Use the CMake Debug configuration
 - **Connection Logs**: Built-in logging shows connection events
 - **Error Handling**: ASIO provides detailed error information
 

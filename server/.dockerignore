@@ -55,7 +55,6 @@ vcpkg_installed/
 # vcpkg.json
 
 # Ignore other build systems
-Makefile_cross_platform
 *.make
 
 # Keep these essential files for Docker build:

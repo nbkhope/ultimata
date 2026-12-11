@@ -119,7 +119,7 @@ Use **Debug TypeScript Tests (vitest)** to step through tests in the debugger.
 |------------|-------|
 | CMake ≥ 3.21 | `cmake --version` |
 | vcpkg | Must have `VCPKG_ROOT` set |
-| C++23 compiler | MSVC 2022 / GCC 13+ / Clang 17+ |
+| C++23 compiler | MSVC 2022 / GCC 14+ / Clang 17+ |
 
 Install the required vcpkg packages (first time only):
 ```bash
